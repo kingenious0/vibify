@@ -515,23 +515,6 @@
       gap: 16px;
     }
 
-    .firebase-note {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: var(--radius-sm);
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border-hairline);
-      font-size: 0.75rem;
-      color: var(--ink-secondary);
-      line-height: 1.45;
-    }
-
-    .firebase-note code {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--ink-primary);
-    }
-
     .hidden {
       display: none !important;
     }
@@ -644,10 +627,6 @@
             <div class="form-meta">
               <p id="form-feedback" class="form-feedback">Early access when Batch 01 opens. No spam.</p>
               <span id="live-count" class="live-count hidden"></span>
-            </div>
-
-            <div id="firebase-setup-note" class="firebase-note hidden">
-              Firebase preview mode: add your project keys in <code>firebase-config.js</code> to persist signups to Firestore.
             </div>
           </div>
         </div>
@@ -771,7 +750,6 @@
     const submitBtnText = document.getElementById('submit-btn-text');
     const feedbackEl = document.getElementById('form-feedback');
     const liveCountEl = document.getElementById('live-count');
-    const setupNoteEl = document.getElementById('firebase-setup-note');
 
     const previewCard = document.getElementById('preview-card');
     const passWrapper = document.getElementById('founder-pass-wrapper');
@@ -791,8 +769,8 @@
     if (firebaseReady) {
       const app = initializeApp(firebaseConfig);
       db = getFirestore(app);
-    } else if (setupNoteEl) {
-      setupNoteEl.classList.remove('hidden');
+    } else {
+      console.info('Firebase config not yet populated in firebase-config.js.');
     }
 
     function showToast(message) {
@@ -958,7 +936,7 @@
           showToast('Waitlist pass restored');
         } else {
           setFeedback('You are on the list for Batch 01.', 'ok');
-          showToast(db ? 'Spot saved to Firebase' : 'Preview pass created');
+          showToast('Spot reserved');
         }
       } catch (err) {
         console.error('Waitlist error:', err);
