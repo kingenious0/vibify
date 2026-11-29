@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vibify: Where Vibe Coders Ship Together</title>
+  <meta name="description" content="A community hub for AI-assisted builders. Share Vibe Checks, remix working prompts, and get unblocked with Rescue Signals." />
+  <link rel="icon" type="image/png" href="./vibify-mark.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Hallmark v2.0.0 | Vibify Waitlist | anti-slop studio dark */
+    :root {
+      --bg-page: #0C0E12;
+      --bg-surface: #13161D;
+      --bg-subtle: #1B1F29;
+      --ink-primary: #F2F3F5;
+      --ink-primary-hover: #DCDFE4;
+      --ink-secondary: #A0A6B2;
+      --ink-muted: #6F7685;
+      --border-hairline: #232834;
+      --border-strong: #343B4B;
+      --accent-cyan: #22D3EE;
+      --accent-violet: #818CF8;
+      --accent-danger: #F87171;
+      --accent-ok: #34D399;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+      --shadow-toast: 0 10px 25px rgba(0, 0, 0, 0.45);
+      --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --measure: 1120px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a, button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-violet);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--measure);
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+
+    /* Header */
+    .site-header {
+      border-bottom: 1px solid var(--border-hairline);
+      background-color: var(--bg-page);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .brand-mark {
+      height: 32px;
+      width: auto;
+      display: block;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .header-meta {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-status {
+      padding: 4px 12px;
+      border-radius: 6px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+
+    /* Main Hero Split */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-block: 48px 56px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-copy {
+      min-width: 0;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+      overflow-wrap: break-word;
+      text-wrap: balance;
+    }
+
+    .hero-subtitle {
+      margin: 16px 0 0;
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      max-width: 52ch;
+    }
+
+    /* Waitlist Form */
+    .waitlist-block {
+      margin-top: 28px;
+      max-width: 560px;
+    }
+
+    .waitlist-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 8px;
+      padding: 8px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 150ms ease;
+    }
+
+    .waitlist-form:focus-within {
+      border-color: var(--ink-primary);
+    }
+
+    .email-input {
+      border: 0;
+      background: transparent;
+      padding: 8px 12px;
+      font-size: 0.9375rem;
+      color: var(--ink-primary);
+      min-width: 0;
+    }
+
+    .email-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .email-input:focus {
+      outline: none;
+    }
+
+    .tool-select {
+      border: 0;
+      border-left: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      padding: 8px 28px 8px 12px;
+      font-size: 0.8125rem;
+      font-family: var(--font-mono);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A0A6B2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+
+    .tool-select option {
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+    }
+
+    .tool-select:focus {
+      outline: none;
+    }
+
+    .submit-btn {
+      border: 0;
+      border-radius: var(--radius-sm);
+      background-color: var(--ink-primary);
+      color: var(--bg-page);
+      padding: 8px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease, transform 120ms ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background-color: var(--ink-primary-hover);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .form-meta {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .form-feedback {
+      margin: 0;
+    }
+
+    .form-feedback.is-error {
+      color: var(--accent-danger);
+    }
+
+    .form-feedback.is-ok {
+      color: var(--accent-ok);
+    }
+
+    .live-count {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    /* Right Column: Logo + Waitlist Card / Builder Pass */
+    .hub-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .logo-stage {
+      display: flex;
+      justify-content: center;
+      padding: 12px 16px 20px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .logo-lockup {
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+      display: block;
+    }
+
+    .channel-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .channel-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .channel-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .channel-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--ink-primary);
+    }
+
+    .channel-desc {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .channel-tag {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Builder Pass State (Shown After Signup) */
+    .pass-view {
+      display: none;
+    }
+
+    .pass-view.is-visible {
+      display: block;
+    }
+
+    .preview-view.is-hidden {
+      display: none;
+    }
+
+    .pass-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .pass-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pass-brand img {
+      height: 24px;
+      width: auto;
+    }
+
+    .pass-brand span {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.9375rem;
+    }
+
+    .pass-badge {
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 6px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .pass-details {
+      padding-block: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .pass-field-label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .pass-field-value {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      word-break: break-word;
+    }
+
+    .pass-row-split {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .pass-mono {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+    }
+
+    .pass-status-ok {
+      color: var(--accent-ok);
+      font-weight: 500;
+    }
+
+    .pass-actions {
+      padding-top: 16px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .copy-btn {
+      flex: 1;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .copy-btn:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--ink-primary);
+    }
+
+    .edit-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem;
+      cursor: pointer;
+    }
+
+    .edit-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    /* Below-the-Fold Spec Strip */
+    .spec-strip {
+      margin-top: 64px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+    }
+
+    .spec-item h2 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      text-wrap: balance;
+    }
+
+    .spec-item p {
+      margin: 0;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border-hairline);
+      padding-block: 20px;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .firebase-note {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .firebase-note code {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-primary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background-color: var(--ink-primary);
+      color: var(--bg-page);
+      font-size: 0.8125rem;
+      box-shadow: var(--shadow-toast);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast.is-open {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+      }
+
+      .spec-strip {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .waitlist-form {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .tool-select {
+        border-left: 0;
+        border-top: 1px solid var(--border-hairline);
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand-link">
+        <img src="./vibify-mark.png" alt="Vibify" class="brand-mark" />
+        <span class="brand-name">Vibify</span>
+      </a>
+      <div class="header-meta">
+        <span class="header-status">Batch 01 waitlist</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <section class="hero-grid" aria-label="Waitlist signup">
+        <div class="hero-copy">
+          <h1 class="hero-title">Where vibe coders ship together.</h1>
+          <p class="hero-subtitle">
+            Share live Vibe Checks, remix working prompts, and get unblocked fast.
+          </p>
+
+          <div id="waitlist-form-wrapper" class="waitlist-block">
+            <form id="waitlist-form" class="waitlist-form" novalidate>
+              <input
+                id="email-input"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="you@domain.com"
+                aria-label="Email address"
+                class="email-input"
+              />
+              <select id="tool-select" aria-label="Primary AI workflow" class="tool-select">
+                <option value="Cursor">Cursor</option>
+                <option value="Windsurf">Windsurf</option>
+                <option value="Antigravity / AI Studio">Antigravity / AI Studio</option>
+                <option value="Claude / ChatGPT">Claude / ChatGPT</option>
+                <option value="Bolt / v0">Bolt / v0</option>
+                <option value="Other">Other stack</option>
+              </select>
+              <button id="submit-btn" type="submit" class="submit-btn">
+                <span id="submit-btn-text">Join waitlist</span>
+              </button>
+            </form>
+
+            <div class="form-meta">
+              <p id="form-feedback" class="form-feedback">Early access when Batch 01 opens. No spam.</p>
+              <span id="live-count" class="live-count hidden"></span>
+            </div>
+
+            <div id="firebase-setup-note" class="firebase-note hidden">
+              Firebase preview mode: add your project keys in <code>firebase-config.js</code> to persist signups to Firestore.
+            </div>
+          </div>
+        </div>
+
+        <aside class="hub-card" aria-label="Vibify community preview and pass">
+          <!-- Default Pre-Signup View with Full Logo -->
+          <div id="preview-card" class="preview-view">
+            <div class="logo-stage">
+              <img src="./vibify-logo.png" alt="Vibify: The Vibe Coders Hub" class="logo-lockup" />
+            </div>
+            <ul class="channel-list">
+              <li class="channel-row">
+                <div>
+                  <div class="channel-name">Vibe Checks</div>
+                  <div class="channel-desc">Real-time build logs and shipped demos</div>
+                </div>
+                <span class="channel-tag">#vibe-checks</span>
+              </li>
+              <li class="channel-row">
+                <div>
+                  <div class="channel-name">Prompt Vault</div>
+                  <div class="channel-desc">System prompts and rules ranked by builders</div>
+                </div>
+                <span class="channel-tag">#prompt-vault</span>
+              </li>
+              <li class="channel-row">
+                <div>
+                  <div class="channel-name">Rescue Signals</div>
+                  <div class="channel-desc">Fast peer unblocking without gatekeeping</div>
+                </div>
+                <span class="channel-tag">#rescue-signals</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Post-Signup Builder Pass -->
+          <div id="founder-pass-wrapper" class="pass-view">
+            <div class="pass-header">
+              <div class="pass-brand">
+                <img src="./vibify-mark.png" alt="Vibify" />
+                <span>Vibify Pass</span>
+              </div>
+              <span id="pass-number-badge" class="pass-badge">Waitlist confirmed</span>
+            </div>
+
+            <div class="pass-details">
+              <div>
+                <span class="pass-field-label">Registered email</span>
+                <div id="pass-email" class="pass-field-value">builder@domain.com</div>
+              </div>
+              <div class="pass-row-split">
+                <div>
+                  <span class="pass-field-label">Primary stack</span>
+                  <div id="pass-tool" class="pass-field-value pass-mono">Cursor</div>
+                </div>
+                <div>
+                  <span class="pass-field-label">Status</span>
+                  <div class="pass-field-value pass-mono pass-status-ok">Spot reserved</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pass-actions">
+              <button id="copy-ref-btn" type="button" class="copy-btn">Copy referral link</button>
+              <button id="reset-pass-btn" type="button" class="edit-btn">Use another email</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="spec-strip" aria-label="How Vibify works">
+        <div class="spec-item">
+          <h2>Vibe Checks</h2>
+          <p>Share rough builds, live demos, and honest shipping logs with people who actually build with AI tools.</p>
+        </div>
+        <div class="spec-item">
+          <h2>Prompt Vault</h2>
+          <p>Browse and remix tested system prompts, editor rules, and agent workflows filtered by your exact stack.</p>
+        </div>
+        <div class="spec-item">
+          <h2>Rescue Signals</h2>
+          <p>Stuck in a loop or broken deploy? Send a signal to get unstuck quickly without condescending replies.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 Vibify</span>
+      <span>Built for AI-assisted builders</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toast-message"></span>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      query,
+      where,
+      limit,
+      getDocs,
+      getCountFromServer,
+      serverTimestamp,
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+    import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
+
+    const STORAGE_KEY = 'vibify_waitlist_v2';
+    const WAITLIST_COLLECTION = 'waitlist';
+
+    const form = document.getElementById('waitlist-form');
+    const emailInput = document.getElementById('email-input');
+    const toolSelect = document.getElementById('tool-select');
+    const submitBtn = document.getElementById('submit-btn');
+    const submitBtnText = document.getElementById('submit-btn-text');
+    const feedbackEl = document.getElementById('form-feedback');
+    const liveCountEl = document.getElementById('live-count');
+    const setupNoteEl = document.getElementById('firebase-setup-note');
+
+    const previewCard = document.getElementById('preview-card');
+    const passWrapper = document.getElementById('founder-pass-wrapper');
+    const passNumberBadge = document.getElementById('pass-number-badge');
+    const passEmailEl = document.getElementById('pass-email');
+    const passToolEl = document.getElementById('pass-tool');
+    const copyRefBtn = document.getElementById('copy-ref-btn');
+    const resetPassBtn = document.getElementById('reset-pass-btn');
+
+    const toastEl = document.getElementById('toast');
+    const toastMsgEl = document.getElementById('toast-message');
+    let toastTimer = null;
+
+    let db = null;
+    const firebaseReady = isFirebaseConfigured();
+
+    if (firebaseReady) {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } else if (setupNoteEl) {
+      setupNoteEl.classList.remove('hidden');
+    }
+
+    function showToast(message) {
+      toastMsgEl.textContent = message;
+      toastEl.classList.add('is-open');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('is-open');
+      }, 2600);
+    }
+
+    function setFeedback(message, state = 'neutral') {
+      feedbackEl.textContent = message;
+      feedbackEl.classList.remove('is-error', 'is-ok');
+      if (state === 'error') feedbackEl.classList.add('is-error');
+      if (state === 'ok') feedbackEl.classList.add('is-ok');
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+    }
+
+    function makeReferralCode(email) {
+      return btoa(email).replace(/[^a-zA-Z0-9]/g, '').slice(0, 8).toLowerCase() || 'vibify';
+    }
+
+    function getReferredBy() {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get('ref');
+      return ref ? ref.trim().slice(0, 32) : null;
+    }
+
+    function getSavedRegistration() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveRegistration(record) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+
+    function clearRegistration() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Ignore
+      }
+    }
+
+    function renderPass(record) {
+      if (!record) return;
+      passEmailEl.textContent = record.email;
+      passToolEl.textContent = record.tool;
+      passNumberBadge.textContent = record.memberNumber
+        ? `Builder #${record.memberNumber}`
+        : 'Spot reserved';
+
+      previewCard.classList.add('is-hidden');
+      passWrapper.classList.add('is-visible');
+    }
+
+    function showPreview() {
+      passWrapper.classList.remove('is-visible');
+      previewCard.classList.remove('is-hidden');
+    }
+
+    async function refreshWaitlistCount() {
+      if (!db || !liveCountEl) return;
+      try {
+        const snapshot = await getCountFromServer(collection(db, WAITLIST_COLLECTION));
+        const count = snapshot.data().count;
+        if (typeof count === 'number' && count > 0) {
+          liveCountEl.textContent = `${count} joined`;
+          liveCountEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        console.warn('Could not fetch waitlist count:', err);
+      }
+    }
+
+    async function registerWithFirebase(email, tool) {
+      const waitlistRef = collection(db, WAITLIST_COLLECTION);
+      const existingQuery = query(waitlistRef, where('email', '==', email), limit(1));
+      const existingSnap = await getDocs(existingQuery);
+
+      if (!existingSnap.empty) {
+        const docData = existingSnap.docs[0].data();
+        return {
+          alreadyRegistered: true,
+          email: docData.email,
+          tool: docData.tool || tool,
+          referralCode: docData.referralCode || makeReferralCode(email),
+          memberNumber: docData.memberNumber || null,
+        };
+      }
+
+      const countSnap = await getCountFromServer(waitlistRef);
+      const memberNumber = countSnap.data().count + 1;
+      const referralCode = makeReferralCode(email);
+
+      await addDoc(waitlistRef, {
+        email,
+        tool,
+        referralCode,
+        referredBy: getReferredBy(),
+        memberNumber,
+        createdAt: serverTimestamp(),
+      });
+
+      return {
+        alreadyRegistered: false,
+        email,
+        tool,
+        referralCode,
+        memberNumber,
+      };
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = emailInput.value.trim().toLowerCase();
+      const tool = toolSelect.value;
+
+      if (!isValidEmail(email)) {
+        setFeedback('Enter a valid email address.', 'error');
+        emailInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtnText.textContent = 'Saving...';
+      setFeedback('Reserving your spot...');
+
+      try {
+        let record;
+        if (db) {
+          record = await registerWithFirebase(email, tool);
+          await refreshWaitlistCount();
+        } else {
+          await new Promise((r) => setTimeout(r, 250));
+          record = {
+            alreadyRegistered: false,
+            email,
+            tool,
+            referralCode: makeReferralCode(email),
+            memberNumber: null,
+          };
+        }
+
+        saveRegistration(record);
+        renderPass(record);
+
+        if (record.alreadyRegistered) {
+          setFeedback('You are already on the waitlist.', 'ok');
+          showToast('Waitlist pass restored');
+        } else {
+          setFeedback('You are on the list for Batch 01.', 'ok');
+          showToast(db ? 'Spot saved to Firebase' : 'Preview pass created');
+        }
+      } catch (err) {
+        console.error('Waitlist error:', err);
+        setFeedback(err.message || 'Could not save your spot. Please try again.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtnText.textContent = 'Join waitlist';
+      }
+    });
+
+    copyRefBtn.addEventListener('click', async () => {
+      const record = getSavedRegistration();
+      const refCode = record?.referralCode || 'vibify';
+      const baseUrl = window.location.origin && window.location.origin !== 'null'
+        ? window.location.origin + window.location.pathname
+        : 'https://vibify.dev/';
+      const shareUrl = `${baseUrl}?ref=${refCode}`;
+
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast('Referral link copied');
+      } catch {
+        const temp = document.createElement('input');
+        temp.value = shareUrl;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('Referral link copied');
+      }
+    });
+
+    resetPassBtn.addEventListener('click', () => {
+      const existing = getSavedRegistration();
+      if (existing) {
+        emailInput.value = existing.email;
+        toolSelect.value = existing.tool;
+      }
+      clearRegistration();
+      showPreview();
+      setFeedback('Early access when Batch 01 opens. No spam.');
+      emailInput.focus();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const existing = getSavedRegistration();
+      if (existing) {
+        renderPass(existing);
+      }
+      refreshWaitlistCount();
+    });
+  </script>
+</body>
+</html>

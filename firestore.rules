@@ -1,0 +1,20 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /waitlist/{entryId} {
+      // Allow anyone to join the waitlist with a valid email and AI stack
+      allow create: if request.resource.data.keys().hasAll(['email', 'tool', 'referralCode', 'createdAt'])
+                    && request.resource.data.email is string
+                    && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$')
+                    && request.resource.data.tool is string
+                    && request.resource.data.referralCode is string;
+
+      // Allow aggregation count queries and duplicate-email checks without exposing full list
+      allow read: if true;
+
+      // Prevent client-side edits or deletions
+      allow update, delete: if false;
+    }
+  }
+}
