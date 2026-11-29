@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/vibify_waitlist_landing_page.html"
+    }
+  ]
+}
