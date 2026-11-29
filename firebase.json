@@ -1,0 +1,20 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "Code_Generated_Image (1).png"
+    ],
+    "rewrites": [
+      {
+        "source": "/",
+        "destination": "/vibify_waitlist_landing_page.html"
+      }
+    ]
+  }
+}
