@@ -1,16 +1,13 @@
 /**
  * Vibify Firebase Configuration
- *
- * Replace the placeholder values below with your Firebase project's web app config
- * from: Firebase Console -> Project Settings -> General -> Your apps -> Web app.
  */
 export const firebaseConfig = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID",
+  apiKey: "AIzaSyDIaYFpUKrO5VFW_hhhOiw57Y4gcxWTW5U",
+  authDomain: "vibify-waitlist.firebaseapp.com",
+  projectId: "vibify-waitlist",
+  storageBucket: "vibify-waitlist.firebasestorage.app",
+  messagingSenderId: "180623066923",
+  appId: "1:180623066923:web:6c6748968659d1e04ee76e",
 };
 
 /**
