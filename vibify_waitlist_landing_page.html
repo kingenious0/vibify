@@ -729,19 +729,16 @@
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
     import {
       getFirestore,
-      collection,
-      addDoc,
-      query,
-      where,
-      limit,
-      getDocs,
-      getCountFromServer,
+      doc,
+      getDoc,
+      setDoc,
       serverTimestamp,
     } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
     import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
 
     const STORAGE_KEY = 'vibify_waitlist_v2';
     const WAITLIST_COLLECTION = 'waitlist';
+    const STATS_DOC = 'stats/waitlist';
 
     const form = document.getElementById('waitlist-form');
     const emailInput = document.getElementById('email-input');
@@ -797,6 +794,25 @@
       return btoa(email).replace(/[^a-zA-Z0-9]/g, '').slice(0, 8).toLowerCase() || 'vibify';
     }
 
+    // Document id = sha256(email). Lets us check "already joined" with a
+    // single-doc read (public) while bulk collection reads stay admin-only.
+    async function makeEntryId(email) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const digest = await window.crypto.subtle.digest(
+            'SHA-256',
+            new TextEncoder().encode(email)
+          );
+          return Array.from(new Uint8Array(digest))
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+        }
+      } catch (err) {
+        console.warn('SHA-256 unavailable, using fallback id:', err);
+      }
+      return 'x' + makeReferralCode(email);
+    }
+
     function getReferredBy() {
       const params = new URLSearchParams(window.location.search);
       const ref = params.get('ref');
@@ -845,27 +861,35 @@
       previewCard.classList.remove('is-hidden');
     }
 
-    async function refreshWaitlistCount() {
-      if (!db || !liveCountEl) return;
+    async function getPublicCount() {
       try {
-        const snapshot = await getCountFromServer(collection(db, WAITLIST_COLLECTION));
-        const count = snapshot.data().count;
-        if (typeof count === 'number' && count > 0) {
-          liveCountEl.textContent = `${count} joined`;
-          liveCountEl.classList.remove('hidden');
+        const snap = await getDoc(doc(db, STATS_DOC));
+        if (snap.exists() && typeof snap.data().count === 'number') {
+          return snap.data().count;
         }
       } catch (err) {
         console.warn('Could not fetch waitlist count:', err);
       }
+      return 0;
+    }
+
+    async function refreshWaitlistCount() {
+      if (!db || !liveCountEl) return;
+      const count = await getPublicCount();
+      if (count > 0) {
+        liveCountEl.textContent = `${count} joined`;
+        liveCountEl.classList.remove('hidden');
+      } else {
+        liveCountEl.classList.add('hidden');
+      }
     }
 
     async function registerWithFirebase(email, tool) {
-      const waitlistRef = collection(db, WAITLIST_COLLECTION);
-      const existingQuery = query(waitlistRef, where('email', '==', email), limit(1));
-      const existingSnap = await getDocs(existingQuery);
+      const entryRef = doc(db, WAITLIST_COLLECTION, await makeEntryId(email));
 
-      if (!existingSnap.empty) {
-        const docData = existingSnap.docs[0].data();
+      const existingSnap = await getDoc(entryRef);
+      if (existingSnap.exists()) {
+        const docData = existingSnap.data();
         return {
           alreadyRegistered: true,
           email: docData.email,
@@ -875,18 +899,39 @@
         };
       }
 
-      const countSnap = await getCountFromServer(waitlistRef);
-      const memberNumber = countSnap.data().count + 1;
+      const memberNumber = (await getPublicCount()) + 1;
       const referralCode = makeReferralCode(email);
 
-      await addDoc(waitlistRef, {
-        email,
-        tool,
-        referralCode,
-        referredBy: getReferredBy(),
-        memberNumber,
-        createdAt: serverTimestamp(),
-      });
+      try {
+        await setDoc(entryRef, {
+          email,
+          tool,
+          referralCode,
+          referredBy: getReferredBy(),
+          memberNumber,
+          createdAt: serverTimestamp(),
+        });
+      } catch (err) {
+        // Lost the race: this email landed between our read and our write.
+        if (err && err.code === 'permission-denied') {
+          return {
+            alreadyRegistered: true,
+            email,
+            tool,
+            referralCode,
+            memberNumber: null,
+          };
+        }
+        throw err;
+      }
+
+      // Keep the public "N joined" badge in step. Failure here never fails
+      // the signup itself; the admin dashboard can re-sync the counter.
+      try {
+        await setDoc(doc(db, STATS_DOC), { count: memberNumber, updatedAt: serverTimestamp() });
+      } catch (err) {
+        console.warn('Counter update skipped:', err);
+      }
 
       return {
         alreadyRegistered: false,

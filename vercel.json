@@ -3,6 +3,10 @@
     {
       "source": "/",
       "destination": "/vibify_waitlist_landing_page.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
     }
   ]
 }
