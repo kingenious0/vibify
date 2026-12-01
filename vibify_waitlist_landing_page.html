@@ -281,11 +281,162 @@
       color: var(--accent-ok);
     }
 
-    .live-count {
+    /* ── Widget chrome (shared by live counter + countdown) ─────────── */
+    .widget-chip {
+      display: inline-block;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      background-color: rgba(34, 211, 238, 0.07);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 6px;
+      padding: 3px 9px;
+    }
+
+    /* Live counter widget */
+    .counter-widget,
+    .countdown-card {
+      margin-top: 20px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .counter-dots {
+      display: flex;
+      gap: 6px;
+      margin-top: 16px;
+    }
+
+    .counter-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      transition: background-color 260ms ease, border-color 260ms ease;
+    }
+
+    .counter-dot.is-on {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+      border-color: transparent;
+    }
+
+    .counter-dot.is-pulse {
+      animation: dotPulse 620ms ease;
+    }
+
+    @keyframes dotPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.6); }
+      100% { transform: scale(1); }
+    }
+
+    .counter-line {
+      margin: 16px 0 0;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .counter-number {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      letter-spacing: -0.03em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+    }
+
+    .counter-text {
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+    }
+
+    .counter-sub {
+      margin: 10px 0 0;
       font-family: var(--font-mono);
       font-size: 0.75rem;
-      color: var(--ink-secondary);
-      white-space: nowrap;
+      color: var(--ink-muted);
+    }
+
+    /* Right column stack: countdown over preview/pass */
+    .hero-side {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .hero-side .countdown-card,
+    .hero-side .hub-card {
+      margin-top: 0;
+    }
+
+    /* Countdown widget */
+    .countdown-headline {
+      margin: 16px 0 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.125rem;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .countdown-card.is-live .countdown-headline {
+      color: var(--accent-ok);
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .cd-cell {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 12px 4px 10px;
+      text-align: center;
+    }
+
+    .cd-num {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+    }
+
+    .countdown-card.is-live .cd-num {
+      color: var(--accent-ok);
+    }
+
+    .cd-unit {
+      display: block;
+      margin-top: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .countdown-note {
+      margin: 14px 0 0;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
     }
 
     /* Right Column: Logo + Waitlist Card / Builder Pass */
@@ -626,10 +777,34 @@
 
             <div class="form-meta">
               <p id="form-feedback" class="form-feedback">Early access when Batch 01 opens. No spam.</p>
-              <span id="live-count" class="live-count hidden"></span>
             </div>
           </div>
+
+          <!-- Live counter widget -->
+          <div id="counter-widget" class="counter-widget hidden">
+            <span class="widget-chip">Live counter</span>
+            <div class="counter-dots" id="counter-dots" aria-hidden="true"></div>
+            <p class="counter-line">
+              <span id="counter-number" class="counter-number hidden">0</span>
+              <span id="counter-text" class="counter-text">Be the first to join Batch 01.</span>
+            </p>
+            <p id="counter-sub" class="counter-sub">Seats are released in waves.</p>
+          </div>
         </div>
+
+        <div class="hero-side">
+          <!-- Countdown widget -->
+          <div id="countdown-card" class="countdown-card hidden">
+            <span class="widget-chip">Batch 01</span>
+            <p id="countdown-headline" class="countdown-headline">Launching in</p>
+            <div class="countdown-grid">
+              <div class="cd-cell"><span id="cd-days" class="cd-num">00</span><span class="cd-unit">Days</span></div>
+              <div class="cd-cell"><span id="cd-hours" class="cd-num">00</span><span class="cd-unit">Hours</span></div>
+              <div class="cd-cell"><span id="cd-mins" class="cd-num">00</span><span class="cd-unit">Min</span></div>
+              <div class="cd-cell"><span id="cd-secs" class="cd-num">00</span><span class="cd-unit">Sec</span></div>
+            </div>
+            <p id="countdown-note" class="countdown-note">Invites go out to the list first.</p>
+          </div>
 
         <aside class="hub-card" aria-label="Vibify community preview and pass">
           <!-- Default Pre-Signup View with Full Logo -->
@@ -695,6 +870,7 @@
             </div>
           </div>
         </aside>
+        </div>
       </section>
 
       <section class="spec-strip" aria-label="How Vibify works">
@@ -732,6 +908,7 @@
       doc,
       getDoc,
       setDoc,
+      onSnapshot,
       serverTimestamp,
     } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
     import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
@@ -746,7 +923,6 @@
     const submitBtn = document.getElementById('submit-btn');
     const submitBtnText = document.getElementById('submit-btn-text');
     const feedbackEl = document.getElementById('form-feedback');
-    const liveCountEl = document.getElementById('live-count');
 
     const previewCard = document.getElementById('preview-card');
     const passWrapper = document.getElementById('founder-pass-wrapper');
@@ -873,15 +1049,186 @@
       return 0;
     }
 
-    async function refreshWaitlistCount() {
-      if (!db || !liveCountEl) return;
-      const count = await getPublicCount();
-      if (count > 0) {
-        liveCountEl.textContent = `${count} joined`;
-        liveCountEl.classList.remove('hidden');
-      } else {
-        liveCountEl.classList.add('hidden');
+    /* ── Live counter widget ────────────────────────────────────────── */
+    const counterWidget = document.getElementById('counter-widget');
+    const counterNumberEl = document.getElementById('counter-number');
+    const counterTextEl = document.getElementById('counter-text');
+    const counterDotsEl = document.getElementById('counter-dots');
+    const counterSubEl = document.getElementById('counter-sub');
+
+    /* ── Countdown widget ───────────────────────────────────────────── */
+    const countdownCard = document.getElementById('countdown-card');
+    const cdHeadline = document.getElementById('countdown-headline');
+    const cdNote = document.getElementById('countdown-note');
+    const cdCells = {
+      days: document.getElementById('cd-days'),
+      hours: document.getElementById('cd-hours'),
+      mins: document.getElementById('cd-mins'),
+      secs: document.getElementById('cd-secs'),
+    };
+
+    const DOT_TOTAL = 12;
+    const COUNT_DOC = 'settings/launch';
+
+    let displayedCount = 0;
+    let countFrame = null;
+    let countdownTimer = null;
+    let launchAt = null;
+
+    function ensureDots() {
+      while (counterDotsEl.childElementCount < DOT_TOTAL) {
+        const dot = document.createElement('span');
+        dot.className = 'counter-dot';
+        counterDotsEl.appendChild(dot);
       }
+    }
+
+    function milestoneFor(count) {
+      return Math.max(100, Math.ceil((count + 1) / 100) * 100);
+    }
+
+    function animateCountTo(to) {
+      cancelAnimationFrame(countFrame);
+      const from = displayedCount;
+      if (from === to) {
+        counterNumberEl.textContent = to.toLocaleString();
+        return;
+      }
+      const start = performance.now();
+      const dur = 550;
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const value = Math.round(from + (to - from) * eased);
+        counterNumberEl.textContent = value.toLocaleString();
+        if (t < 1) {
+          countFrame = requestAnimationFrame(step);
+        } else {
+          displayedCount = to;
+          counterNumberEl.textContent = to.toLocaleString();
+        }
+      };
+      countFrame = requestAnimationFrame(step);
+    }
+
+    function paintDots(count) {
+      ensureDots();
+      const milestone = milestoneFor(count);
+      const ratio = count === 0 ? 0 : count / milestone;
+      const filled = count === 0 ? 1 : Math.max(1, Math.min(DOT_TOTAL, Math.round(ratio * DOT_TOTAL)));
+      Array.from(counterDotsEl.children).forEach((dot, i) => {
+        dot.classList.toggle('is-on', i < filled);
+      });
+      return { milestone, filled };
+    }
+
+    function pulseLastDot(filled) {
+      const dot = counterDotsEl.children[Math.min(filled, DOT_TOTAL) - 1];
+      if (!dot) return;
+      dot.classList.remove('is-pulse');
+      void dot.offsetWidth;
+      dot.classList.add('is-pulse');
+    }
+
+    function renderCounter(count, grew) {
+      ensureDots();
+
+      counterWidget.classList.remove('hidden');
+      counterNumberEl.classList.toggle('hidden', count === 0);
+      counterTextEl.textContent = count === 0
+        ? 'Be the first to claim a spot on Batch 01.'
+        : (count === 1 ? 'person is already on the list' : 'people are already on the list');
+
+      if (count > 0) animateCountTo(count);
+      else displayedCount = 0;
+
+      const { milestone, filled } = paintDots(count);
+      counterSubEl.textContent = count === 0
+        ? 'Seats are released in waves.'
+        : `${milestone - count} more to hit ${milestone}`;
+
+      if (grew) pulseLastDot(filled);
+    }
+
+    function startLiveCount() {
+      if (!db) return;
+      onSnapshot(doc(db, STATS_DOC), (snap) => {
+        const count = snap.exists() && typeof snap.data().count === 'number'
+          ? snap.data().count
+          : 0;
+        renderCounter(count, count > displayedCount);
+      }, (err) => {
+        console.warn('Live count unavailable:', err);
+      });
+    }
+
+    /* ── Countdown: reads a launch date the admin sets in /admin ────── */
+    function setCell(cell, value) {
+      cell.textContent = String(value).padStart(2, '0');
+    }
+
+    function renderCountdown() {
+      if (!launchAt) {
+        countdownCard.classList.add('hidden');
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+        return;
+      }
+
+      countdownCard.classList.remove('hidden');
+
+      const tick = () => {
+        const diff = launchAt.getTime() - Date.now();
+
+        if (diff <= 0) {
+          setCell(cdCells.days, 0);
+          setCell(cdCells.hours, 0);
+          setCell(cdCells.mins, 0);
+          setCell(cdCells.secs, 0);
+          countdownCard.classList.add('is-live');
+          cdHeadline.textContent = 'Batch 01 is open';
+          cdNote.textContent = 'Invitations are going out to the list now.';
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+          return;
+        }
+
+        countdownCard.classList.remove('is-live');
+        cdHeadline.textContent = 'Launching in';
+        cdNote.textContent = 'Invites go out to the list first.';
+
+        const total = Math.floor(diff / 1000);
+        setCell(cdCells.days, Math.min(999, Math.floor(total / 86400)));
+        setCell(cdCells.hours, Math.floor((total % 86400) / 3600));
+        setCell(cdCells.mins, Math.floor((total % 3600) / 60));
+        setCell(cdCells.secs, total % 60);
+      };
+
+      clearInterval(countdownTimer);
+      tick();
+      countdownTimer = setInterval(tick, 1000);
+    }
+
+    function startCountdown() {
+      if (!db) return;
+      onSnapshot(doc(db, COUNT_DOC), (snap) => {
+        const data = snap.exists() ? snap.data() : null;
+        let at = null;
+
+        if (data && data.enabled !== false && data.at) {
+          try {
+            at = data.at.toDate ? data.at.toDate() : new Date(data.at);
+          } catch {
+            at = null;
+          }
+          if (at && isNaN(at.getTime())) at = null;
+        }
+
+        launchAt = at;
+        renderCountdown();
+      }, (err) => {
+        console.warn('Countdown unavailable:', err);
+      });
     }
 
     async function registerWithFirebase(email, tool) {
@@ -961,7 +1308,6 @@
         let record;
         if (db) {
           record = await registerWithFirebase(email, tool);
-          await refreshWaitlistCount();
         } else {
           await new Promise((r) => setTimeout(r, 250));
           record = {
@@ -1031,7 +1377,8 @@
       if (existing) {
         renderPass(existing);
       }
-      refreshWaitlistCount();
+      startLiveCount();
+      startCountdown();
     });
   </script>
 </body>

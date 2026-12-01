@@ -50,6 +50,14 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // ── Public settings (launch countdown) ────────────────────────────
+    // The landing page renders this to the public; only admins may set it.
+    match /settings/{settingId} {
+      allow read: if true;
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
     // ── Public counter (no PII) ────────────────────────────────────────
     // Powers the "N joined" badge without a collection read.
     // Visitors may only move it forward by one step.

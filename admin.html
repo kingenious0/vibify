@@ -161,6 +161,17 @@
     .search-input::placeholder { color: var(--ink-muted); }
     .search-input:focus { outline: none; border-color: var(--border-strong); }
 
+    /* Launch countdown controls */
+    .launch-row {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .launch-label { font-size: 0.8125rem; color: var(--ink-secondary); white-space: nowrap; }
+    .launch-input { min-width: 232px; color-scheme: dark; }
+    .launch-preview {
+      margin: 14px 0 0; font-size: 0.8125rem; color: var(--ink-muted);
+      font-family: var(--font-mono); overflow-wrap: anywhere;
+    }
+
     /* Table */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
@@ -292,6 +303,26 @@
 
       <section class="panel">
         <div class="panel-head">
+          <h2 class="panel-title">Launch countdown</h2>
+          <span id="launch-state" class="pill">Hidden</span>
+        </div>
+        <div class="panel-body">
+          <div class="launch-row">
+            <label class="launch-label" for="launch-input">Batch 01 opens</label>
+            <input id="launch-input" class="search-input launch-input" type="datetime-local" />
+            <div class="page-actions">
+              <button id="launch-clear" class="btn" type="button">Hide countdown</button>
+              <button id="launch-save" class="btn btn-primary" type="button">Save launch date</button>
+            </div>
+          </div>
+          <p class="launch-preview" id="launch-preview">
+            Countdown is hidden on the landing page until a date is saved.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
           <h2 class="panel-title">Stack breakdown</h2>
           <span class="muted" style="font-size:0.8125rem" id="stack-caption">—</span>
         </div>
@@ -375,6 +406,10 @@
     const syncNote = document.getElementById('sync-note');
     const syncText = document.getElementById('sync-text');
     const syncBtn = document.getElementById('sync-btn');
+    const launchInput = document.getElementById('launch-input');
+    const launchState = document.getElementById('launch-state');
+    const launchPreview = document.getElementById('launch-preview');
+    const LAUNCH_DOC = 'settings/launch';
 
     const toastEl = document.getElementById('toast');
     const toastMsgEl = document.getElementById('toast-message');
@@ -405,6 +440,8 @@
     let statsCount = null;
     let unsubscribe = null;
     let loading = false;
+    let unsubLaunch = null;
+    let currentLaunchAt = null;
 
     signinBtn.addEventListener('click', async () => {
       signinBtn.disabled = true;
@@ -428,6 +465,7 @@
 
     onAuthStateChanged(auth, (user) => {
       if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+      if (unsubLaunch) { unsubLaunch(); unsubLaunch = null; }
 
       if (!user) {
         gate.style.display = '';
@@ -446,6 +484,7 @@
       signoutBtn.style.display = '';
       subscribe();
       loadCounter();
+      subscribeLaunch();
     });
 
     function subscribe() {
@@ -484,6 +523,94 @@
       }
       render();
     }
+
+    /* ── Launch countdown control ───────────────────────────────────── */
+    function describeLaunch(at) {
+      if (!at) {
+        launchState.textContent = 'Hidden';
+        launchPreview.textContent = 'Countdown is hidden on the landing page until a date is saved.';
+        return;
+      }
+
+      const diff = at.getTime() - Date.now();
+      if (diff <= 0) {
+        launchState.textContent = 'Open';
+        launchState.style.color = 'var(--accent-ok)';
+        launchPreview.textContent = 'Launch time has passed — the landing page shows "Batch 01 is open".';
+        return;
+      }
+
+      launchState.style.color = '';
+      const total = Math.floor(diff / 1000);
+      const d = Math.floor(total / 86400);
+      const h = Math.floor((total % 86400) / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+
+      launchState.textContent = `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s left`;
+      launchPreview.textContent = `Live countdown to ${at.toLocaleString()}`;
+    }
+
+    function subscribeLaunch() {
+      if (unsubLaunch) unsubLaunch();
+      unsubLaunch = onSnapshot(doc(db, LAUNCH_DOC), (snap) => {
+        const data = snap.exists() ? snap.data() : null;
+        let at = null;
+
+        if (data && data.enabled !== false && data.at) {
+          try {
+            at = data.at.toDate ? data.at.toDate() : new Date(data.at);
+          } catch {
+            at = null;
+          }
+          if (at && isNaN(at.getTime())) at = null;
+        }
+
+        currentLaunchAt = at;
+
+        if (at && document.activeElement !== launchInput) {
+          const pad = (n) => String(n).padStart(2, '0');
+          launchInput.value =
+            `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}` +
+            `T${pad(at.getHours())}:${pad(at.getMinutes())}`;
+        }
+
+        describeLaunch(at);
+      }, (err) => {
+        console.warn('Launch settings unavailable:', err);
+        launchPreview.textContent = `Could not read launch settings: ${err.code || err.message}`;
+      });
+    }
+
+    document.getElementById('launch-save').addEventListener('click', async () => {
+      if (!launchInput.value) {
+        showToast('Pick a date and time first');
+        return;
+      }
+      const at = new Date(launchInput.value);
+      if (isNaN(at.getTime())) {
+        showToast('That date is not valid');
+        return;
+      }
+      try {
+        await setDoc(doc(db, LAUNCH_DOC), { at, enabled: true, updatedAt: serverTimestamp() });
+        showToast('Launch date saved');
+      } catch (err) {
+        showToast(`Save failed: ${err.code || 'error'}`);
+      }
+    });
+
+    document.getElementById('launch-clear').addEventListener('click', async () => {
+      try {
+        await setDoc(doc(db, LAUNCH_DOC), { enabled: false, updatedAt: serverTimestamp() });
+        showToast('Countdown hidden');
+      } catch (err) {
+        showToast(`Failed: ${err.code || 'error'}`);
+      }
+    });
+
+    setInterval(() => describeLaunch(currentLaunchAt), 1000);
 
     function toDate(value) {
       if (!value) return null;
